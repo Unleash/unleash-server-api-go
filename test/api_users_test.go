@@ -126,7 +126,7 @@ func clean_up_role(role *client.RoleWithVersionSchema, apiClient *client.APIClie
 	}
 }
 
-func createGroup(t *testing.T, apiCient *client.APIClient, prefix string) *client.GroupSchema {
+func createGroup(t *testing.T, apiCient *client.APIClient, prefix string) *client.GroupWriteResponseSchema {
 	createGroupSchema := client.CreateGroupSchema{}
 	createGroupSchema.SetName(prefix + "-group")
 	createGroupSchema.SetDescription("Test group description")
@@ -173,7 +173,7 @@ func createGroupWithUsers(t *testing.T, apiClient *client.APIClient, prefix stri
 	return createdGroup
 }
 
-func createGroupWithSSO(t *testing.T, apiCient *client.APIClient, prefix string, mappingSSO []string) *client.GroupSchema {
+func createGroupWithSSO(t *testing.T, apiCient *client.APIClient, prefix string, mappingSSO []string) *client.GroupWriteResponseSchema {
 	// Set up group with SSO
 	createGroupSchema := client.CreateGroupSchema{}
 	createGroupSchema.SetName(prefix + "-group")
@@ -188,7 +188,7 @@ func createGroupWithSSO(t *testing.T, apiCient *client.APIClient, prefix string,
 	return resp
 }
 
-func cleanUpGroup(apiClient *client.APIClient, group *client.GroupSchema) {
+func cleanUpGroup(apiClient *client.APIClient, group interface{ GetId() int32 }) {
 	groupID := strconv.Itoa(int(group.GetId()))
 	httpResp, err := apiClient.UsersAPI.DeleteGroup(context.Background(), groupID).Execute()
 	if err != nil || httpResp.StatusCode != 200 {
