@@ -8,8 +8,8 @@ Name | Type | Description | Notes
 **Stickiness** | Pointer to **bool** | &#x60;true&#x60; if this field should be available for use with [custom stickiness](https://docs.getunleash.io/concepts/stickiness#custom-stickiness), otherwise &#x60;false&#x60; | [optional] 
 **SortOrder** | Pointer to **int32** | How this context field should be sorted if no other sort order is selected | [optional] 
 **LegalValues** | Pointer to [**[]LegalValueSchema**](LegalValueSchema.md) | A list of allowed values for this context field | [optional] 
-**Project** | Pointer to **string** | The project this context field belongs to (if it is project-specific) | [optional] 
 **Name** | **string** | The name of the context field. | 
+**Project** | Pointer to **string** | The project that owns this context field. Omit it to create a global context field that every project can use. The project cannot be changed after the field is created. | [optional] 
 
 ## Methods
 
@@ -130,6 +130,26 @@ SetLegalValues sets LegalValues field to given value.
 
 HasLegalValues returns a boolean if a field has been set.
 
+### GetName
+
+`func (o *CreateContextFieldSchema) GetName() string`
+
+GetName returns the Name field if non-nil, zero value otherwise.
+
+### GetNameOk
+
+`func (o *CreateContextFieldSchema) GetNameOk() (*string, bool)`
+
+GetNameOk returns a tuple with the Name field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetName
+
+`func (o *CreateContextFieldSchema) SetName(v string)`
+
+SetName sets Name field to given value.
+
+
 ### GetProject
 
 `func (o *CreateContextFieldSchema) GetProject() string`
@@ -154,26 +174,6 @@ SetProject sets Project field to given value.
 `func (o *CreateContextFieldSchema) HasProject() bool`
 
 HasProject returns a boolean if a field has been set.
-
-### GetName
-
-`func (o *CreateContextFieldSchema) GetName() string`
-
-GetName returns the Name field if non-nil, zero value otherwise.
-
-### GetNameOk
-
-`func (o *CreateContextFieldSchema) GetNameOk() (*string, bool)`
-
-GetNameOk returns a tuple with the Name field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetName
-
-`func (o *CreateContextFieldSchema) SetName(v string)`
-
-SetName sets Name field to given value.
-
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

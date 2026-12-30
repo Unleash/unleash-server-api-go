@@ -15,10 +15,11 @@ Name | Type | Description | Notes
 **EmailDomains** | Pointer to **string** | Comma separated list of email domains that are automatically approved for an account in the server. Only relevant if autoCreate is &#x60;true&#x60; | [optional] 
 **AcrValues** | Pointer to **string** | Authentication Context Class Reference, used to request extra values in the acr claim returned from the server. If multiple values are required, they should be space separated.   Consult [the OIDC reference](https://openid.net/specs/openid-connect-core-1_0.html#AuthorizationEndpoint) for more information   | [optional] 
 **IdTokenSigningAlgorithm** | Pointer to **string** | The signing algorithm used to sign our token. Refer to the [JWT signatures](https://jwt.io/introduction) documentation for more information. | [optional] 
-**EnableGroupSyncing** | Pointer to **bool** | Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync) | [optional] 
+**EnableGroupSyncing** | Pointer to **bool** | Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync) | [optional] 
 **GroupJsonPath** | Pointer to **string** | Specifies the path in the OIDC token response to read which groups the user belongs to from. | [optional] 
 **AddGroupsScope** | Pointer to **bool** | When enabled Unleash will also request the &#39;groups&#39; scope as part of the login request. | [optional] 
 **EnablePkce** | Pointer to **bool** | Enable PKCE (Proof Key for Code Exchange) for enhanced security. Recommended for public clients and provides additional protection against authorization code interception attacks. | [optional] 
+**ExtraScopes** | Pointer to **string** | Space-separated list of additional scopes to request during login, beyond the default &#x60;openid email profile&#x60; and &#x60;groups&#x60; if group syncing is enabled. | [optional] 
 
 ## Methods
 
@@ -398,6 +399,31 @@ SetEnablePkce sets EnablePkce field to given value.
 `func (o *OidcSettingsSchemaOneOf) HasEnablePkce() bool`
 
 HasEnablePkce returns a boolean if a field has been set.
+
+### GetExtraScopes
+
+`func (o *OidcSettingsSchemaOneOf) GetExtraScopes() string`
+
+GetExtraScopes returns the ExtraScopes field if non-nil, zero value otherwise.
+
+### GetExtraScopesOk
+
+`func (o *OidcSettingsSchemaOneOf) GetExtraScopesOk() (*string, bool)`
+
+GetExtraScopesOk returns a tuple with the ExtraScopes field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExtraScopes
+
+`func (o *OidcSettingsSchemaOneOf) SetExtraScopes(v string)`
+
+SetExtraScopes sets ExtraScopes field to given value.
+
+### HasExtraScopes
+
+`func (o *OidcSettingsSchemaOneOf) HasExtraScopes() bool`
+
+HasExtraScopes returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

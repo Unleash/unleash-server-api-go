@@ -292,7 +292,7 @@ Name | Type | Description  | Notes
 
 ## GetProjects
 
-> ProjectsSchema GetProjects(ctx).Archived(archived).Execute()
+> ProjectsSchema GetProjects(ctx).Archived(archived).View(view).Execute()
 
 Get a list of all projects.
 
@@ -312,10 +312,11 @@ import (
 
 func main() {
 	archived := true // bool |  (optional)
+	view := "core" // string | Experimental: which shape of project to return. `core` returns only the fields stored on the project itself (id, name, description, createdAt, archivedAt) and skips the derived fields such as feature counts, member counts, owners and health. Omit it to get the full projects listing. This parameter may change or be removed in a future release. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.ProjectsAPI.GetProjects(context.Background()).Archived(archived).Execute()
+	resp, r, err := apiClient.ProjectsAPI.GetProjects(context.Background()).Archived(archived).View(view).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `ProjectsAPI.GetProjects``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -337,6 +338,7 @@ Other parameters are passed through a pointer to a apiGetProjectsRequest struct 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **archived** | **bool** |  | 
+ **view** | **string** | Experimental: which shape of project to return. &#x60;core&#x60; returns only the fields stored on the project itself (id, name, description, createdAt, archivedAt) and skips the derived fields such as feature counts, member counts, owners and health. Omit it to get the full projects listing. This parameter may change or be removed in a future release. | 
 
 ### Return type
 

@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **Project** | Pointer to **string** | The project that the token should be valid for. Defaults to \&quot;*\&quot; meaning every project. This property is mutually incompatible with the &#x60;projects&#x60; property. If you specify one, you cannot specify the other. | [optional] 
 **Projects** | Pointer to **[]string** | A list of projects that the token should be valid for. This property is mutually incompatible with the &#x60;project&#x60; property. If you specify one, you cannot specify the other. | [optional] 
 **TokenName** | **string** | The name of the token. | 
+**AppName** | Pointer to **string** |  | [optional] 
 
 ## Methods
 
@@ -169,6 +170,31 @@ and a boolean to check if the value has been set.
 
 SetTokenName sets TokenName field to given value.
 
+
+### GetAppName
+
+`func (o *CreateApiTokenSchema) GetAppName() string`
+
+GetAppName returns the AppName field if non-nil, zero value otherwise.
+
+### GetAppNameOk
+
+`func (o *CreateApiTokenSchema) GetAppNameOk() (*string, bool)`
+
+GetAppNameOk returns a tuple with the AppName field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAppName
+
+`func (o *CreateApiTokenSchema) SetAppName(v string)`
+
+SetAppName sets AppName field to given value.
+
+### HasAppName
+
+`func (o *CreateApiTokenSchema) HasAppName() bool`
+
+HasAppName returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

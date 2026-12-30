@@ -9,6 +9,8 @@ Name | Type | Description | Notes
 **CreatedAt** | **time.Time** | The date and time of when the PAT was created. | 
 **SeenAt** | Pointer to **NullableTime** | When the PAT was last seen/used to authenticate with. &#x60;null&#x60; if it has not been used yet. | [optional] 
 **UserId** | Pointer to **int32** | The ID of the user this PAT belongs to. | [optional] 
+**ExpiryWarning** | Pointer to **string** | A warning about the expiration of this PAT, absent when there is nothing to warn about. &#x60;expires-soon&#x60; means the PAT is past the middle of its lifetime and expires within one of the configured &#x60;tokenExpiryNotificationDays&#x60; lead times; &#x60;expired&#x60; means it is no longer usable. | [optional] 
+**Type** | **NullableString** | The token&#39;s type: &#x60;personal&#x60; for a PAT a user created, &#x60;service-account&#x60; for a service account token, &#x60;mcp&#x60; for a token created by signing in to the remote MCP server. &#x60;null&#x60; when the type is not known. | 
 **Description** | **string** | The PAT&#39;s description. | 
 **ExpiresAt** | **time.Time** | The PAT&#39;s expiration date. | 
 
@@ -16,7 +18,7 @@ Name | Type | Description | Notes
 
 ### NewPatSchema
 
-`func NewPatSchema(id int32, createdAt time.Time, description string, expiresAt time.Time, ) *PatSchema`
+`func NewPatSchema(id int32, createdAt time.Time, type_ NullableString, description string, expiresAt time.Time, ) *PatSchema`
 
 NewPatSchema instantiates a new PatSchema object
 This constructor will assign default values to properties that have it defined,
@@ -156,6 +158,61 @@ SetUserId sets UserId field to given value.
 
 HasUserId returns a boolean if a field has been set.
 
+### GetExpiryWarning
+
+`func (o *PatSchema) GetExpiryWarning() string`
+
+GetExpiryWarning returns the ExpiryWarning field if non-nil, zero value otherwise.
+
+### GetExpiryWarningOk
+
+`func (o *PatSchema) GetExpiryWarningOk() (*string, bool)`
+
+GetExpiryWarningOk returns a tuple with the ExpiryWarning field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExpiryWarning
+
+`func (o *PatSchema) SetExpiryWarning(v string)`
+
+SetExpiryWarning sets ExpiryWarning field to given value.
+
+### HasExpiryWarning
+
+`func (o *PatSchema) HasExpiryWarning() bool`
+
+HasExpiryWarning returns a boolean if a field has been set.
+
+### GetType
+
+`func (o *PatSchema) GetType() string`
+
+GetType returns the Type field if non-nil, zero value otherwise.
+
+### GetTypeOk
+
+`func (o *PatSchema) GetTypeOk() (*string, bool)`
+
+GetTypeOk returns a tuple with the Type field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetType
+
+`func (o *PatSchema) SetType(v string)`
+
+SetType sets Type field to given value.
+
+
+### SetTypeNil
+
+`func (o *PatSchema) SetTypeNil(b bool)`
+
+ SetTypeNil sets the value for Type to be an explicit nil
+
+### UnsetType
+`func (o *PatSchema) UnsetType()`
+
+UnsetType ensures that no value is present for Type, not even an explicit nil
 ### GetDescription
 
 `func (o *PatSchema) GetDescription() string`

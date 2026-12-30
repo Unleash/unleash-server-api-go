@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Unleash API",
-    "version": "7.5.0"
+    "version": "8.4.0"
   },
   "servers": [
     {
@@ -23,6 +23,19 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "description": "Experimental: which shape of project to return. `core` returns only the fields stored on the project itself (id, name, description, createdAt, archivedAt) and skips the derived fields such as feature counts, member counts, owners and health. Omit it to get the full projects listing. This parameter may change or be removed in a future release.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "core"
+              ]
+            },
+            "example": "core"
           }
         ],
         "responses": {
@@ -1717,7 +1730,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/groupSchema"
+                  "$ref": "#/components/schemas/groupWriteResponseSchema"
                 }
               }
             }
@@ -2004,11 +2017,11 @@
         },
         "responses": {
           "200": {
-            "description": "groupSchema",
+            "description": "groupWriteResponseSchema",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/groupSchema"
+                  "$ref": "#/components/schemas/groupWriteResponseSchema"
                 }
               }
             }
@@ -4563,7 +4576,19 @@
       "get": {
         "operationId": "getAllApiTokens",
         "summary": "Get API tokens",
-        "description": "Retrieves all API tokens that exist in the Unleash instance.",
+        "description": "Retrieves all API tokens that exist in the Unleash instance. Use `appName` to get only the tokens linked to an application.",
+        "parameters": [
+          {
+            "name": "appName",
+            "in": "query",
+            "description": "Filter by the name of the application the tokens are linked to, using supported operators: IS. Everything after `IS:` is one exact, case-sensitive application name, including any commas or spaces. Percent-encode the value (for example with `encodeURIComponent`), since a `+` is read as a space. Only user-created tokens linked to that application are returned, so legacy (v1) and unlinked tokens never match. An unknown application returns an empty list.",
+            "schema": {
+              "type": "string",
+              "example": "IS:my-application-name",
+              "pattern": "^IS:.+$"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "apiTokensSchema",
@@ -4571,6 +4596,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/apiTokensSchema"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request data does not match what we expect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "The ID of the error instance",
+                      "type": "string",
+                      "example": "9c40958a-daac-400e-98fb-3bb438567008"
+                    },
+                    "name": {
+                      "description": "The name of the error kind",
+                      "type": "string",
+                      "example": "ValidationError"
+                    },
+                    "message": {
+                      "description": "A description of what went wrong.",
+                      "type": "string",
+                      "example": "The request payload you provided doesn't conform to the schema. The .parameters property should be object. You sent []."
+                    }
+                  }
                 }
               }
             }
@@ -5951,10 +6003,16 @@
         "description": "An overview of an [Unleash API token](https://docs.getunleash.io/concepts/api-tokens-and-client-keys).",
         "type": "object",
         "properties": {
+          "appName": {
+            "description": "The immutable appName of the explicitly associated Application, when configured.",
+            "type": "string",
+            "example": "checkout-service"
+          },
           "secret": {
             "description": "The token used for authentication.",
             "type": "string",
-            "example": "project:environment.xyzrandomstring"
+            "example": "project:environment.xyzrandomstring",
+            "nullable": true
           },
           "tokenName": {
             "description": "A unique name for this particular token",
@@ -6019,11 +6077,16 @@
             "type": "string",
             "example": "randomid-or-some-alias",
             "nullable": true
+          },
+          "secure": {
+            "description": "True if using the new api token format. This means copy token will no longer work",
+            "type": "boolean",
+            "example": true,
+            "nullable": true
           }
         },
         "additionalProperties": true,
         "required": [
-          "secret",
           "tokenName",
           "type",
           "projects",
@@ -6076,7 +6139,10 @@
               "SEMVER_EQ",
               "SEMVER_GT",
               "SEMVER_LT",
-              "REGEX"
+              "SEMVER_GTE",
+              "SEMVER_LTE",
+              "REGEX",
+              "IN_CIDR"
             ]
           },
           "caseInsensitive": {
@@ -6103,7 +6169,8 @@
           "value": {
             "description": "The context value that should be used for constraint evaluation. Use this property instead of `values` for properties that only accept single values.",
             "type": "string",
-            "example": "my-app"
+            "example": "my-app",
+            "minLength": 1
           }
         },
         "additionalProperties": true,
@@ -6231,6 +6298,11 @@
                 "description": "The name of the token.",
                 "type": "string",
                 "example": "token-64522"
+              },
+              "appName": {
+                "type": "string",
+                "example": "checkout-service",
+                "minLength": 1
               }
             }
           }
@@ -6273,15 +6345,15 @@
               }
             ]
           },
-          "project": {
-            "description": "The project this context field belongs to (if it is project-specific)",
-            "type": "string",
-            "example": "my-project"
-          },
           "name": {
             "description": "The name of the context field.",
             "type": "string",
             "example": "subscriptionTier"
+          },
+          "project": {
+            "description": "The project that owns this context field. Omit it to create a global context field that every project can use. The project cannot be changed after the field is created.",
+            "type": "string",
+            "example": "my-project"
           }
         },
         "required": [
@@ -6479,7 +6551,7 @@
         ]
       },
       "createStrategyVariantSchema": {
-        "description": "This is an experimental property. It may change or be removed as we work on it. Please don't depend on it yet. A strategy variant allows you to attach any data to strategies instead of only returning `true`/`false`. Strategy variants take precedence over feature variants.",
+        "description": "Strategy variants allow you to attach any data to strategies instead of only returning `true`/`false`. Strategy variants take precedence over environment-level variants.",
         "type": "object",
         "properties": {
           "name": {
@@ -7100,6 +7172,85 @@
           "user"
         ]
       },
+      "groupWriteResponseSchema": {
+        "description": "A user group returned after create or update. User membership is intentionally omitted; fetch the group resource when membership details are needed.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The group id",
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "description": "The name of the group",
+            "type": "string",
+            "example": "DX team"
+          },
+          "description": {
+            "description": "A custom description of the group",
+            "type": "string",
+            "example": "Current members of the DX squad",
+            "nullable": true
+          },
+          "mappingsSSO": {
+            "description": "A list of SSO groups that should map to this Unleash group",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "SSOGroup1",
+              "SSOGroup2"
+            ]
+          },
+          "rootRole": {
+            "description": "A role id that is used as the root role for all users in this group. This can be either the id of the Viewer, Editor or Admin role.",
+            "type": "number",
+            "example": 1,
+            "nullable": true
+          },
+          "createdBy": {
+            "description": "A user who created this group",
+            "type": "string",
+            "example": "admin",
+            "nullable": true
+          },
+          "createdAt": {
+            "description": "When was this group created",
+            "type": "string",
+            "format": "date-time",
+            "example": "2023-06-30T11:41:00.123Z",
+            "nullable": true
+          },
+          "projects": {
+            "description": "A list of projects where this group is used",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "default",
+              "my-project"
+            ]
+          },
+          "userCount": {
+            "description": "The number of users that belong to this group",
+            "type": "integer",
+            "example": 1,
+            "minimum": 0
+          },
+          "scimId": {
+            "description": "The SCIM ID of the group, only present if managed by SCIM",
+            "type": "string",
+            "example": "01HTMEXAMPLESCIMID7SWWGHN7",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name"
+        ]
+      },
       "groupsSchema": {
         "description": "A list of [user groups](https://docs.getunleash.io/concepts/rbac#user-groups)",
         "type": "object",
@@ -7132,6 +7283,56 @@
         "additionalProperties": true,
         "required": [
           "value"
+        ]
+      },
+      "onboardingStatusSchema": {
+        "description": "The current onboarding status of a project.",
+        "type": "object",
+        "example": {
+          "status": "first-flag-created",
+          "feature": "my-feature-flag"
+        },
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "example": "onboarding-started",
+                "enum": [
+                  "onboarding-started",
+                  "sdk-connected",
+                  "onboarded"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "example": "first-flag-created",
+                "enum": [
+                  "first-flag-created"
+                ]
+              },
+              "feature": {
+                "description": "The name of the feature flag",
+                "type": "string",
+                "example": "my-feature-flag"
+              }
+            },
+            "required": [
+              "status",
+              "feature"
+            ],
+            "additionalProperties": true
+          }
         ]
       },
       "parametersSchema": {
@@ -7174,6 +7375,27 @@
             "type": "integer",
             "example": 1337
           },
+          "expiryWarning": {
+            "description": "A warning about the expiration of this PAT, absent when there is nothing to warn about. `expires-soon` means the PAT is past the middle of its lifetime and expires within one of the configured `tokenExpiryNotificationDays` lead times; `expired` means it is no longer usable.",
+            "type": "string",
+            "example": "expires-soon",
+            "enum": [
+              "expires-soon",
+              "expired"
+            ]
+          },
+          "type": {
+            "description": "The token's type: `personal` for a PAT a user created, `service-account` for a service account token, `mcp` for a token created by signing in to the remote MCP server. `null` when the type is not known.",
+            "type": "string",
+            "example": "mcp",
+            "enum": [
+              "personal",
+              "service-account",
+              "mcp",
+              null
+            ],
+            "nullable": true
+          },
           "description": {
             "description": "The PAT's description.",
             "type": "string",
@@ -7189,6 +7411,7 @@
         "required": [
           "id",
           "createdAt",
+          "type",
           "description",
           "expiresAt"
         ]
@@ -7352,7 +7575,7 @@
         ]
       },
       "strategyVariantSchema": {
-        "description": "This is an experimental property. It may change or be removed as we work on it. Please don't depend on it yet. A strategy variant allows you to attach any data to strategies instead of only returning `true`/`false`. Strategy variants take precedence over feature variants.",
+        "description": "Strategy variants allow you to attach any data to strategies instead of only returning `true`/`false`. Strategy variants take precedence over environment-level variants.",
         "type": "object",
         "properties": {
           "name": {
@@ -7468,11 +7691,6 @@
                 "value": "crystal"
               }
             ]
-          },
-          "project": {
-            "description": "The project this context field belongs to (if it is project-specific)",
-            "type": "string",
-            "example": "my-project"
           }
         }
       },
@@ -8059,7 +8277,7 @@
                 ]
               },
               "enableGroupSyncing": {
-                "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)",
+                "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)",
                 "type": "boolean",
                 "example": false
               },
@@ -8077,6 +8295,11 @@
                 "description": "Enable PKCE (Proof Key for Code Exchange) for enhanced security. Recommended for public clients and provides additional protection against authorization code interception attacks.",
                 "type": "boolean",
                 "example": false
+              },
+              "extraScopes": {
+                "description": "Space-separated list of additional scopes to request during login, beyond the default `openid email profile` and `groups` if group syncing is enabled.",
+                "type": "string",
+                "example": "custom_scope1 custom_scope2"
               }
             }
           },
@@ -8150,7 +8373,7 @@
                 ]
               },
               "enableGroupSyncing": {
-                "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)",
+                "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)",
                 "type": "boolean",
                 "example": false
               },
@@ -8168,6 +8391,11 @@
                 "description": "Enable PKCE (Proof Key for Code Exchange) for enhanced security. Recommended for public clients and provides additional protection against authorization code interception attacks.",
                 "type": "boolean",
                 "example": false
+              },
+              "extraScopes": {
+                "description": "Space-separated list of additional scopes to request during login, beyond the default `openid email profile` and `groups` if group syncing is enabled.",
+                "type": "string",
+                "example": "custom_scope1 custom_scope2"
               }
             }
           }
@@ -8508,7 +8736,7 @@
                 "example": 2
               },
               "enableGroupSyncing": {
-                "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)",
+                "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)",
                 "type": "boolean",
                 "example": false
               },
@@ -8581,7 +8809,7 @@
                 "example": 2
               },
               "enableGroupSyncing": {
-                "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)",
+                "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)",
                 "type": "boolean",
                 "example": false
               },
@@ -9102,7 +9330,7 @@
             "example": 2
           },
           "enableGroupSyncing": {
-            "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)",
+            "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)",
             "type": "boolean",
             "example": false
           },
@@ -9184,7 +9412,7 @@
             ]
           },
           "enableGroupSyncing": {
-            "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)",
+            "description": "Should we enable group syncing. Refer to the documentation [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)",
             "type": "boolean",
             "example": false
           },
@@ -9202,6 +9430,11 @@
             "description": "Enable PKCE (Proof Key for Code Exchange) for enhanced security. Recommended for public clients and provides additional protection against authorization code interception attacks.",
             "type": "boolean",
             "example": false
+          },
+          "extraScopes": {
+            "description": "Space-separated list of additional scopes to request during login, beyond the default `openid email profile` and `groups` if group syncing is enabled.",
+            "type": "string",
+            "example": "custom_scope1 custom_scope2"
           }
         }
       }
@@ -9223,7 +9456,7 @@
   "tags": [
     {
       "name": "Addons",
-      "description": "Create, update, and delete [Unleash addons](https://docs.getunleash.io/addons)."
+      "description": "Create, update, and delete [Unleash addons](https://docs.getunleash.io/integrate)."
     },
     {
       "name": "Admin UI",
@@ -9235,7 +9468,7 @@
     },
     {
       "name": "Archive",
-      "description": "Revive or permanently delete [archived feature flags](https://docs.getunleash.io/advanced/archived_toggles)."
+      "description": "Revive or permanently delete [archived feature flags](https://docs.getunleash.io/concepts/technical-debt)."
     },
     {
       "name": "Auth",
@@ -9260,6 +9493,10 @@
     {
       "name": "Dependencies",
       "description": "Manage feature dependencies."
+    },
+    {
+      "name": "Dynamic Configuration",
+      "description": "Create and manage dynamic configurations: schema-validated values delivered to SDKs and changed without a redeploy."
     },
     {
       "name": "Environments",
@@ -9299,7 +9536,7 @@
     },
     {
       "name": "Notifications",
-      "description": "API for managing [notifications](https://docs.getunleash.io/concepts/notifications)."
+      "description": "API for managing [notifications](https://docs.getunleash.io/api/get-notifications)."
     },
     {
       "name": "Operational",
@@ -9319,7 +9556,7 @@
     },
     {
       "name": "Public signup tokens",
-      "description": "Create, update, and delete [Unleash Public Signup tokens](https://docs.getunleash.io/concepts/public-signup-tokens)."
+      "description": "Create, update, and delete [Unleash Public Signup tokens](https://docs.getunleash.io/concepts/public-signup)."
     },
     {
       "name": "Release Templates",

@@ -4,7 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Secret** | **string** | The token used for authentication. | 
+**AppName** | Pointer to **string** | The immutable appName of the explicitly associated Application, when configured. | [optional] 
+**Secret** | Pointer to **NullableString** | The token used for authentication. | [optional] 
 **TokenName** | **string** | A unique name for this particular token | 
 **Type** | **string** | The type of API token | 
 **Environment** | Pointer to **string** | The environment the token has access to. | [optional] [default to "development"]
@@ -14,12 +15,13 @@ Name | Type | Description | Notes
 **CreatedAt** | **time.Time** | When the token was created. | 
 **SeenAt** | Pointer to **NullableTime** | When the token was last seen/used to authenticate with. NULL if the token has not yet been used for authentication. | [optional] 
 **Alias** | Pointer to **NullableString** | Alias is no longer in active use and will often be NULL. It&#39;s kept around as a way of allowing old proxy tokens created with the old metadata format to keep working. | [optional] 
+**Secure** | Pointer to **NullableBool** | True if using the new api token format. This means copy token will no longer work | [optional] 
 
 ## Methods
 
 ### NewApiTokenSchema
 
-`func NewApiTokenSchema(secret string, tokenName string, type_ string, projects []string, createdAt time.Time, ) *ApiTokenSchema`
+`func NewApiTokenSchema(tokenName string, type_ string, projects []string, createdAt time.Time, ) *ApiTokenSchema`
 
 NewApiTokenSchema instantiates a new ApiTokenSchema object
 This constructor will assign default values to properties that have it defined,
@@ -33,6 +35,31 @@ will change when the set of required properties is changed
 NewApiTokenSchemaWithDefaults instantiates a new ApiTokenSchema object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetAppName
+
+`func (o *ApiTokenSchema) GetAppName() string`
+
+GetAppName returns the AppName field if non-nil, zero value otherwise.
+
+### GetAppNameOk
+
+`func (o *ApiTokenSchema) GetAppNameOk() (*string, bool)`
+
+GetAppNameOk returns a tuple with the AppName field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAppName
+
+`func (o *ApiTokenSchema) SetAppName(v string)`
+
+SetAppName sets AppName field to given value.
+
+### HasAppName
+
+`func (o *ApiTokenSchema) HasAppName() bool`
+
+HasAppName returns a boolean if a field has been set.
 
 ### GetSecret
 
@@ -53,7 +80,22 @@ and a boolean to check if the value has been set.
 
 SetSecret sets Secret field to given value.
 
+### HasSecret
 
+`func (o *ApiTokenSchema) HasSecret() bool`
+
+HasSecret returns a boolean if a field has been set.
+
+### SetSecretNil
+
+`func (o *ApiTokenSchema) SetSecretNil(b bool)`
+
+ SetSecretNil sets the value for Secret to be an explicit nil
+
+### UnsetSecret
+`func (o *ApiTokenSchema) UnsetSecret()`
+
+UnsetSecret ensures that no value is present for Secret, not even an explicit nil
 ### GetTokenName
 
 `func (o *ApiTokenSchema) GetTokenName() string`
@@ -289,6 +331,41 @@ HasAlias returns a boolean if a field has been set.
 `func (o *ApiTokenSchema) UnsetAlias()`
 
 UnsetAlias ensures that no value is present for Alias, not even an explicit nil
+### GetSecure
+
+`func (o *ApiTokenSchema) GetSecure() bool`
+
+GetSecure returns the Secure field if non-nil, zero value otherwise.
+
+### GetSecureOk
+
+`func (o *ApiTokenSchema) GetSecureOk() (*bool, bool)`
+
+GetSecureOk returns a tuple with the Secure field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSecure
+
+`func (o *ApiTokenSchema) SetSecure(v bool)`
+
+SetSecure sets Secure field to given value.
+
+### HasSecure
+
+`func (o *ApiTokenSchema) HasSecure() bool`
+
+HasSecure returns a boolean if a field has been set.
+
+### SetSecureNil
+
+`func (o *ApiTokenSchema) SetSecureNil(b bool)`
+
+ SetSecureNil sets the value for Secure to be an explicit nil
+
+### UnsetSecure
+`func (o *ApiTokenSchema) UnsetSecure()`
+
+UnsetSecure ensures that no value is present for Secure, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 
