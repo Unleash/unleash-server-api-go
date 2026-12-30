@@ -1115,8 +1115,15 @@ func (a *UsersAPIService) GetGroupExecute(r ApiGetGroupRequest) (*GroupSchema, *
 }
 
 type ApiGetGroupsRequest struct {
-	ctx        context.Context
-	ApiService *UsersAPIService
+	ctx         context.Context
+	ApiService  *UsersAPIService
+	projections *string
+}
+
+// Include a projection by name or prefix it with &#x60;-&#x60; to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.  - &#x60;users&#x60; (default on) Members of each group. Excluding users skips loading memberships and user details, which is much faster and smaller on instances with many groups.  - &#x60;projects&#x60; (default on) Projects where each group is used. Excluding projects skips loading project assignments.
+func (r ApiGetGroupsRequest) Projections(projections string) ApiGetGroupsRequest {
+	r.projections = &projections
+	return r
 }
 
 func (r ApiGetGroupsRequest) Execute() (*GroupsSchema, *http.Response, error) {
@@ -1162,6 +1169,9 @@ func (a *UsersAPIService) GetGroupsExecute(r ApiGetGroupsRequest) (*GroupsSchema
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.projections != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "projections", r.projections, "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 

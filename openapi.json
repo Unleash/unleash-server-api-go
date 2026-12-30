@@ -26245,7 +26245,29 @@
             }
           }
         },
-        "x-stability-level": "stable"
+        "x-stability-level": "stable",
+        "parameters": [
+          {
+            "name": "projections",
+            "in": "query",
+            "required": false,
+            "description": "Include a projection by name or prefix it with `-` to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.\n\n- `users` (default on) Members of each group. Excluding users skips loading memberships and user details, which is much faster and smaller on instances with many groups.\n\n- `projects` (default on) Projects where each group is used. Excluding projects skips loading project assignments.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "example": "-users,-projects"
+          }
+        ]
       },
       "post": {
         "tags": [

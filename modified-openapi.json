@@ -1604,6 +1604,18 @@
         "operationId": "getGroups",
         "summary": "Get a list of groups",
         "description": "**Enterprise feature**\n\nGet a list of user groups for Role-Based Access Control",
+        "parameters": [
+          {
+            "name": "projections",
+            "in": "query",
+            "description": "Include a projection by name or prefix it with `-` to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.\n\n- `users` (default on) Members of each group. Excluding users skips loading memberships and user details, which is much faster and smaller on instances with many groups.\n\n- `projects` (default on) Projects where each group is used. Excluding projects skips loading project assignments.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "-users,-projects"
+          }
+        ],
         "responses": {
           "200": {
             "description": "groupsSchema",
