@@ -21,13 +21,15 @@ import (
 )
 
 func TestGetProjectsProjections(t *testing.T) {
+	// Keep settings enabled so project mode is returned with the base fields.
+	const exclusions = "-favorites,-health,-features,-members,-owners,-onboarding,-cleanup,-usage,-activity"
 	for _, tc := range []struct {
-		name, view, projections string
-		want                    url.Values
+		name, projections string
+		want              url.Values
 	}{
-		{"defaults", "", "", url.Values{}},
-		{"core with mode", "core", "settings", url.Values{"view": {"core"}, "projections": {"settings"}}},
-		{"exclude metrics", "", "-usage,-activity", url.Values{"projections": {"-usage,-activity"}}},
+		{"defaults", "", url.Values{}},
+		{"keep project mode", exclusions, url.Values{"projections": {exclusions}}},
+		{"exclude metrics", "-usage,-activity", url.Values{"projections": {"-usage,-activity"}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -41,9 +43,6 @@ func TestGetProjectsProjections(t *testing.T) {
 			cfg := client.NewConfiguration()
 			cfg.Servers[0].URL = server.URL
 			request := client.NewAPIClient(cfg).ProjectsAPI.GetProjects(context.Background())
-			if tc.view != "" {
-				request = request.View(tc.view)
-			}
 			if tc.projections != "" {
 				request = request.Projections(tc.projections)
 			}
