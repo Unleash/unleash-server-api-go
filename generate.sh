@@ -23,7 +23,7 @@ jq --arg serverUrl "$OPENAPI_SERVER_URL" '.servers = [{url: $serverUrl}]' openap
 openapi-format openapi.json --filterFile operations.yaml --json -o modified-openapi.json
 
 # Repeated projections trigger server defaults. Expose only the comma-separated form.
-jq '(.paths["/api/admin/groups"].get.parameters[]? |
+jq '(.paths["/api/admin/groups", "/api/admin/projects"].get.parameters[]? |
     select(.in == "query" and .name == "projections").schema) = {"type":"string"}' \
     modified-openapi.json >tmp.json && mv tmp.json modified-openapi.json
 

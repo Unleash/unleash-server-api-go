@@ -22703,6 +22703,39 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "description": "Experimental: `core` returns id, name, description, createdAt and archivedAt. All projections default to off for this view. Omit view for the full listing with all projections on. Use projections to override either set of defaults.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "core"
+              ]
+            },
+            "example": "core"
+          },
+          {
+            "name": "projections",
+            "in": "query",
+            "required": false,
+            "description": "The defaults below apply to the full listing. With view=core all projections default to off.\n\nInclude a projection by name or prefix it with `-` to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.\n\n- `settings` (default on) Project mode (mode).\n\n- `favorites` (default on) Whether the current user marked the project as a favorite (favorite).\n\n- `health` (default on) Project health and technicalDebt.\n\n- `features` (default on) Active flag count (featureCount).\n\n- `members` (default on) Project member count (memberCount).\n\n- `owners` (default on) Project owners.\n\n- `onboarding` (default on) Project onboardingStatus.\n\n- `cleanup` (default on) Completed flag count (cleanupCount).\n\n- `usage` (default on) Latest reported flag usage (lastReportedFlagUsage).\n\n- `activity` (default on) Latest flag change (lastUpdatedAt).",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "example": "-usage,-activity"
           }
         ],
         "responses": {
