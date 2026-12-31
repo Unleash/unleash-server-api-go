@@ -11,6 +11,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strconv"
 	"testing"
 
@@ -18,6 +20,36 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestGetGroupsProjections(t *testing.T) {
+	for _, projection := range []string{"", "-users", "-projects", "-users,-projects"} {
+		t.Run("projections="+projection, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				assert.Equal(t, "/api/admin/groups", r.URL.Path)
+				if projection == "" {
+					assert.False(t, r.URL.Query().Has("projections"))
+				} else {
+					assert.Equal(t, []string{projection}, r.URL.Query()["projections"])
+				}
+				w.Header().Set("Content-Type", "application/json")
+				fmt.Fprint(w, `{"groups":[{"id":42,"name":"Engineering"}]}`)
+			}))
+			defer server.Close()
+
+			cfg := client.NewConfiguration()
+			cfg.Servers[0].URL = server.URL
+			request := client.NewAPIClient(cfg).UsersAPI.GetGroups(context.Background())
+			if projection != "" {
+				request = request.Projections(projection)
+			}
+			result, _, err := request.Execute()
+			require.NoError(t, err)
+			require.Len(t, result.Groups, 1)
+			assert.Equal(t, int32(42), result.Groups[0].GetId())
+			assert.Equal(t, "Engineering", result.Groups[0].Name)
+		})
+	}
+}
 
 func createUser(t *testing.T, apiClient *client.APIClient, prefix string) *client.CreateUserResponseSchema {
 	name := "A name"
@@ -94,7 +126,7 @@ func clean_up_role(role *client.RoleWithVersionSchema, apiClient *client.APIClie
 	}
 }
 
-func createGroup(t *testing.T, apiCient *client.APIClient, prefix string) *client.GroupSchema {
+func createGroup(t *testing.T, apiCient *client.APIClient, prefix string) *client.GroupWriteResponseSchema {
 	createGroupSchema := client.CreateGroupSchema{}
 	createGroupSchema.SetName(prefix + "-group")
 	createGroupSchema.SetDescription("Test group description")
@@ -141,7 +173,7 @@ func createGroupWithUsers(t *testing.T, apiClient *client.APIClient, prefix stri
 	return createdGroup
 }
 
-func createGroupWithSSO(t *testing.T, apiCient *client.APIClient, prefix string, mappingSSO []string) *client.GroupSchema {
+func createGroupWithSSO(t *testing.T, apiCient *client.APIClient, prefix string, mappingSSO []string) *client.GroupWriteResponseSchema {
 	// Set up group with SSO
 	createGroupSchema := client.CreateGroupSchema{}
 	createGroupSchema.SetName(prefix + "-group")
@@ -156,7 +188,7 @@ func createGroupWithSSO(t *testing.T, apiCient *client.APIClient, prefix string,
 	return resp
 }
 
-func cleanUpGroup(apiClient *client.APIClient, group *client.GroupSchema) {
+func cleanUpGroup(apiClient *client.APIClient, group interface{ GetId() int32 }) {
 	groupID := strconv.Itoa(int(group.GetId()))
 	httpResp, err := apiClient.UsersAPI.DeleteGroup(context.Background(), groupID).Execute()
 	if err != nil || httpResp.StatusCode != 200 {

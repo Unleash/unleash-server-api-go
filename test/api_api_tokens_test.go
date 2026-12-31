@@ -78,7 +78,8 @@ func Test_client_APITokensAPIService(t *testing.T) {
 		require.NotNil(t, resp)
 		assert.Equal(t, 201, httpRes.StatusCode)
 
-		token := resp.Secret
+		token := resp.GetSecret()
+		require.NotEmpty(t, token)
 
 		httpRes, err = apiClient.APITokensAPI.DeleteApiToken(context.Background(), token).Execute()
 
@@ -106,7 +107,7 @@ func Test_client_APITokensAPIService(t *testing.T) {
 		requireNoError(t, err)
 		require.NotNil(t, resp)
 		assert.Equal(t, 200, httpRes.StatusCode)
-		assert.Equal(t, apiClient.GetConfig().DefaultHeader["Authorization"], resp.Tokens[0].Secret)
+		assert.Equal(t, apiClient.GetConfig().DefaultHeader["Authorization"], resp.Tokens[0].GetSecret())
 	})
 
 	t.Run("Test APITokensAPIService GetApiTokensByName and UpdateApiToken", func(t *testing.T) {

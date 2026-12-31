@@ -24,7 +24,7 @@ Method | HTTP request | Description
 
 ## CreateGroup
 
-> GroupSchema CreateGroup(ctx).CreateGroupSchema(createGroupSchema).Execute()
+> GroupWriteResponseSchema CreateGroup(ctx).CreateGroupSchema(createGroupSchema).Execute()
 
 Create a new group
 
@@ -52,7 +52,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error when calling `UsersAPI.CreateGroup``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `CreateGroup`: GroupSchema
+	// response from `CreateGroup`: GroupWriteResponseSchema
 	fmt.Fprintf(os.Stdout, "Response from `UsersAPI.CreateGroup`: %v\n", resp)
 }
 ```
@@ -72,7 +72,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GroupSchema**](GroupSchema.md)
+[**GroupWriteResponseSchema**](GroupWriteResponseSchema.md)
 
 ### Authorization
 
@@ -496,7 +496,7 @@ Name | Type | Description  | Notes
 
 ## GetGroups
 
-> GroupsSchema GetGroups(ctx).Execute()
+> GroupsSchema GetGroups(ctx).Projections(projections).Execute()
 
 Get a list of groups
 
@@ -515,10 +515,11 @@ import (
 )
 
 func main() {
+	projections := "-users,-projects" // string | Include a projection by name or prefix it with `-` to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.  - `users` (default on) Members of each group. Excluding users skips loading memberships and user details, which is much faster and smaller on instances with many groups.  - `projects` (default on) Projects where each group is used. Excluding projects skips loading project assignments. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.UsersAPI.GetGroups(context.Background()).Execute()
+	resp, r, err := apiClient.UsersAPI.GetGroups(context.Background()).Projections(projections).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `UsersAPI.GetGroups``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -530,12 +531,16 @@ func main() {
 
 ### Path Parameters
 
-This endpoint does not need any parameter.
+
 
 ### Other Parameters
 
 Other parameters are passed through a pointer to a apiGetGroupsRequest struct via the builder pattern
 
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **projections** | **string** | Include a projection by name or prefix it with &#x60;-&#x60; to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.  - &#x60;users&#x60; (default on) Members of each group. Excluding users skips loading memberships and user details, which is much faster and smaller on instances with many groups.  - &#x60;projects&#x60; (default on) Projects where each group is used. Excluding projects skips loading project assignments. | 
 
 ### Return type
 
@@ -824,7 +829,7 @@ Name | Type | Description  | Notes
 
 ## UpdateGroup
 
-> GroupSchema UpdateGroup(ctx, groupId).CreateGroupSchema(createGroupSchema).Execute()
+> GroupWriteResponseSchema UpdateGroup(ctx, groupId).CreateGroupSchema(createGroupSchema).Execute()
 
 Update a group
 
@@ -853,7 +858,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error when calling `UsersAPI.UpdateGroup``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `UpdateGroup`: GroupSchema
+	// response from `UpdateGroup`: GroupWriteResponseSchema
 	fmt.Fprintf(os.Stdout, "Response from `UsersAPI.UpdateGroup`: %v\n", resp)
 }
 ```
@@ -878,7 +883,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GroupSchema**](GroupSchema.md)
+[**GroupWriteResponseSchema**](GroupWriteResponseSchema.md)
 
 ### Authorization
 

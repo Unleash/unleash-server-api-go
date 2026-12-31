@@ -148,7 +148,7 @@ Name | Type | Description  | Notes
 
 ## GetAllApiTokens
 
-> ApiTokensSchema GetAllApiTokens(ctx).Execute()
+> ApiTokensSchema GetAllApiTokens(ctx).AppName(appName).Execute()
 
 Get API tokens
 
@@ -167,10 +167,11 @@ import (
 )
 
 func main() {
+	appName := "IS:my-application-name" // string | Filter by the name of the application the tokens are linked to, using supported operators: IS. Everything after `IS:` is one exact, case-sensitive application name, including any commas or spaces. Percent-encode the value (for example with `encodeURIComponent`), since a `+` is read as a space. Only user-created tokens linked to that application are returned, so legacy (v1) and unlinked tokens never match. An unknown application returns an empty list. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.APITokensAPI.GetAllApiTokens(context.Background()).Execute()
+	resp, r, err := apiClient.APITokensAPI.GetAllApiTokens(context.Background()).AppName(appName).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `APITokensAPI.GetAllApiTokens``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -182,12 +183,16 @@ func main() {
 
 ### Path Parameters
 
-This endpoint does not need any parameter.
+
 
 ### Other Parameters
 
 Other parameters are passed through a pointer to a apiGetAllApiTokensRequest struct via the builder pattern
 
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **appName** | **string** | Filter by the name of the application the tokens are linked to, using supported operators: IS. Everything after &#x60;IS:&#x60; is one exact, case-sensitive application name, including any commas or spaces. Percent-encode the value (for example with &#x60;encodeURIComponent&#x60;), since a &#x60;+&#x60; is read as a space. Only user-created tokens linked to that application are returned, so legacy (v1) and unlinked tokens never match. An unknown application returns an empty list. | 
 
 ### Return type
 

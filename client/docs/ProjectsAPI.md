@@ -292,7 +292,7 @@ Name | Type | Description  | Notes
 
 ## GetProjects
 
-> ProjectsSchema GetProjects(ctx).Archived(archived).Execute()
+> ProjectsSchema GetProjects(ctx).Archived(archived).View(view).Projections(projections).Execute()
 
 Get a list of all projects.
 
@@ -312,10 +312,12 @@ import (
 
 func main() {
 	archived := true // bool |  (optional)
+	view := "core" // string | Experimental: `core` returns id, name, description, createdAt and archivedAt. All projections default to off for this view. Omit view for the full listing with all projections on. Use projections to override either set of defaults. (optional)
+	projections := "-usage,-activity" // string | The defaults below apply to the full listing. With view=core all projections default to off.  Include a projection by name or prefix it with `-` to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.  - `settings` (default on) Project mode (mode).  - `favorites` (default on) Whether the current user marked the project as a favorite (favorite).  - `health` (default on) Project health and technicalDebt.  - `features` (default on) Active flag count (featureCount).  - `members` (default on) Project member count (memberCount).  - `owners` (default on) Project owners.  - `onboarding` (default on) Project onboardingStatus.  - `cleanup` (default on) Completed flag count (cleanupCount).  - `usage` (default on) Latest reported flag usage (lastReportedFlagUsage).  - `activity` (default on) Latest flag change (lastUpdatedAt). (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.ProjectsAPI.GetProjects(context.Background()).Archived(archived).Execute()
+	resp, r, err := apiClient.ProjectsAPI.GetProjects(context.Background()).Archived(archived).View(view).Projections(projections).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `ProjectsAPI.GetProjects``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -337,6 +339,8 @@ Other parameters are passed through a pointer to a apiGetProjectsRequest struct 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **archived** | **bool** |  | 
+ **view** | **string** | Experimental: &#x60;core&#x60; returns id, name, description, createdAt and archivedAt. All projections default to off for this view. Omit view for the full listing with all projections on. Use projections to override either set of defaults. |
+ **projections** | **string** | The defaults below apply to the full listing. With view&#x3D;core all projections default to off.  Include a projection by name or prefix it with &#x60;-&#x60; to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.  - &#x60;settings&#x60; (default on) Project mode (mode).  - &#x60;favorites&#x60; (default on) Whether the current user marked the project as a favorite (favorite).  - &#x60;health&#x60; (default on) Project health and technicalDebt.  - &#x60;features&#x60; (default on) Active flag count (featureCount).  - &#x60;members&#x60; (default on) Project member count (memberCount).  - &#x60;owners&#x60; (default on) Project owners.  - &#x60;onboarding&#x60; (default on) Project onboardingStatus.  - &#x60;cleanup&#x60; (default on) Completed flag count (cleanupCount).  - &#x60;usage&#x60; (default on) Latest reported flag usage (lastReportedFlagUsage).  - &#x60;activity&#x60; (default on) Latest flag change (lastUpdatedAt). |
 
 ### Return type
 

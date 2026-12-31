@@ -10,12 +10,49 @@ package client
 import (
 	"context"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/Unleash/unleash-server-api-go/client"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestGetProjectsProjections(t *testing.T) {
+	// Keep settings enabled so project mode is returned with the base fields.
+	const exclusions = "-favorites,-health,-features,-members,-owners,-onboarding,-cleanup,-usage,-activity"
+	for _, tc := range []struct {
+		name, projections string
+		want              url.Values
+	}{
+		{"defaults", "", url.Values{}},
+		{"keep project mode", exclusions, url.Values{"projections": {exclusions}}},
+		{"exclude metrics", "-usage,-activity", url.Values{"projections": {"-usage,-activity"}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				assert.Equal(t, "/api/admin/projects", r.URL.Path)
+				assert.Equal(t, tc.want, r.URL.Query())
+				w.Header().Set("Content-Type", "application/json")
+				fmt.Fprint(w, `{"version":1,"projects":[{"id":"demo","name":"Demo","mode":"private"}]}`)
+			}))
+			defer server.Close()
+
+			cfg := client.NewConfiguration()
+			cfg.Servers[0].URL = server.URL
+			request := client.NewAPIClient(cfg).ProjectsAPI.GetProjects(context.Background())
+			if tc.projections != "" {
+				request = request.Projections(tc.projections)
+			}
+			result, _, err := request.Execute()
+			require.NoError(t, err)
+			require.Len(t, result.Projects, 1)
+			assert.Equal(t, "private", result.Projects[0].GetMode())
+		})
+	}
+}
 
 func createTempUser(t *testing.T, apiClient *client.APIClient, prefix string) *client.CreateUserResponseSchema {
 	name := "A name"

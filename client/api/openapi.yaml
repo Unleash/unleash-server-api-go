@@ -1,21 +1,21 @@
 openapi: 3.0.3
 info:
   title: Unleash API
-  version: 7.5.0
+  version: 8.4.0
 servers:
 - url: https://unleash.example.com
 security:
 - apiKey: []
 - bearerToken: []
 tags:
-- description: "Create, update, and delete [Unleash addons](https://docs.getunleash.io/addons)."
+- description: "Create, update, and delete [Unleash addons](https://docs.getunleash.io/integrate)."
   name: Addons
 - description: Configuration for the Unleash Admin UI. These endpoints should not
     be relied upon and can change at any point without prior notice.
   name: Admin UI
 - description: "Create, update, and delete [Unleash API tokens](https://docs.getunleash.io/concepts/api-tokens-and-client-keys)."
   name: API tokens
-- description: "Revive or permanently delete [archived feature flags](https://docs.getunleash.io/advanced/archived_toggles)."
+- description: "Revive or permanently delete [archived feature flags](https://docs.getunleash.io/concepts/technical-debt)."
   name: Archive
 - description: "Manage logins, passwords, etc."
   name: Auth
@@ -30,6 +30,9 @@ tags:
   name: Context
 - description: Manage feature dependencies.
   name: Dependencies
+- description: "Create and manage dynamic configurations: schema-validated values\
+    \ delivered to SDKs and changed without a redeploy."
+  name: Dynamic Configuration
 - description: "Create, update, delete, enable or disable [environments](https://docs.getunleash.io/concepts/environments)\
     \ for this Unleash instance."
   name: Environments
@@ -51,7 +54,7 @@ tags:
   name: Maintenance
 - description: "Register, read, or delete metrics recorded by Unleash."
   name: Metrics
-- description: "API for managing [notifications](https://docs.getunleash.io/concepts/notifications)."
+- description: "API for managing [notifications](https://docs.getunleash.io/api/get-notifications)."
   name: Notifications
 - description: Endpoints related to the operational status of this Unleash instance.
   name: Operational
@@ -61,7 +64,7 @@ tags:
   name: Playground
 - description: "Create, update, and delete [Unleash projects](https://docs.getunleash.io/concepts/projects)."
   name: Projects
-- description: "Create, update, and delete [Unleash Public Signup tokens](https://docs.getunleash.io/concepts/public-signup-tokens)."
+- description: "Create, update, and delete [Unleash Public Signup tokens](https://docs.getunleash.io/concepts/public-signup)."
   name: Public signup tokens
 - description: "API for managing [release templates](https://docs.getunleash.io/concepts/release-templates)."
   name: Release Templates
@@ -99,6 +102,52 @@ paths:
         required: false
         schema:
           type: boolean
+        style: form
+      - description: "Experimental: `core` returns id, name, description, createdAt\
+          \ and archivedAt. All projections default to off for this view. Omit view\
+          \ for the full listing with all projections on. Use projections to override\
+          \ either set of defaults."
+        example: core
+        explode: true
+        in: query
+        name: view
+        required: false
+        schema:
+          enum:
+          - core
+          type: string
+        style: form
+      - description: |-
+          The defaults below apply to the full listing. With view=core all projections default to off.
+
+          Include a projection by name or prefix it with `-` to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.
+
+          - `settings` (default on) Project mode (mode).
+
+          - `favorites` (default on) Whether the current user marked the project as a favorite (favorite).
+
+          - `health` (default on) Project health and technicalDebt.
+
+          - `features` (default on) Active flag count (featureCount).
+
+          - `members` (default on) Project member count (memberCount).
+
+          - `owners` (default on) Project owners.
+
+          - `onboarding` (default on) Project onboardingStatus.
+
+          - `cleanup` (default on) Completed flag count (cleanupCount).
+
+          - `usage` (default on) Latest reported flag usage (lastReportedFlagUsage).
+
+          - `activity` (default on) Latest flag change (lastUpdatedAt).
+        example: "-usage,-activity"
+        explode: true
+        in: query
+        name: projections
+        required: false
+        schema:
+          type: string
         style: form
       responses:
         "200":
@@ -729,6 +778,21 @@ paths:
 
         Get a list of user groups for Role-Based Access Control
       operationId: getGroups
+      parameters:
+      - description: |-
+          Include a projection by name or prefix it with `-` to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.
+
+          - `users` (default on) Members of each group. Excluding users skips loading memberships and user details, which is much faster and smaller on instances with many groups.
+
+          - `projects` (default on) Projects where each group is used. Excluding projects skips loading project assignments.
+        example: "-users,-projects"
+        explode: true
+        in: query
+        name: projections
+        required: false
+        schema:
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -772,7 +836,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/groupSchema'
+                $ref: '#/components/schemas/groupWriteResponseSchema'
           description: The resource was successfully created.
           headers:
             location:
@@ -933,8 +997,8 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/groupSchema'
-          description: groupSchema
+                $ref: '#/components/schemas/groupWriteResponseSchema'
+          description: groupWriteResponseSchema
         "400":
           content:
             application/json:
@@ -1993,8 +2057,26 @@ paths:
       x-stability-level: stable
   /api/admin/api-tokens:
     get:
-      description: Retrieves all API tokens that exist in the Unleash instance.
+      description: Retrieves all API tokens that exist in the Unleash instance. Use
+        `appName` to get only the tokens linked to an application.
       operationId: getAllApiTokens
+      parameters:
+      - description: "Filter by the name of the application the tokens are linked\
+          \ to, using supported operators: IS. Everything after `IS:` is one exact,\
+          \ case-sensitive application name, including any commas or spaces. Percent-encode\
+          \ the value (for example with `encodeURIComponent`), since a `+` is read\
+          \ as a space. Only user-created tokens linked to that application are returned,\
+          \ so legacy (v1) and unlinked tokens never match. An unknown application\
+          \ returns an empty list."
+        explode: true
+        in: query
+        name: appName
+        required: false
+        schema:
+          example: IS:my-application-name
+          pattern: ^IS:.+$
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -2002,6 +2084,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/apiTokensSchema'
           description: apiTokensSchema
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/createProject_400_response'
+          description: The request data does not match what we expect.
         "401":
           content:
             application/json:
@@ -2570,16 +2658,24 @@ components:
         projects:
         - developerexperience
         - enterprisegrowth
+        appName: checkout-service
         tokenName: some-user
         project: developerexperience
         alias: randomid-or-some-alias
         secret: project:environment.xyzrandomstring
         type: client
+        secure: true
         expiresAt: 2023-04-19T08:15:14Z
       properties:
+        appName:
+          description: "The immutable appName of the explicitly associated Application,\
+            \ when configured."
+          example: checkout-service
+          type: string
         secret:
           description: The token used for authentication.
           example: project:environment.xyzrandomstring
+          nullable: true
           type: string
         tokenName:
           description: A unique name for this particular token
@@ -2639,10 +2735,15 @@ components:
           example: randomid-or-some-alias
           nullable: true
           type: string
+        secure:
+          description: True if using the new api token format. This means copy token
+            will no longer work
+          example: true
+          nullable: true
+          type: boolean
       required:
       - createdAt
       - projects
-      - secret
       - tokenName
       - type
       type: object
@@ -2657,11 +2758,13 @@ components:
           projects:
           - developerexperience
           - enterprisegrowth
+          appName: checkout-service
           tokenName: some-user
           project: developerexperience
           alias: randomid-or-some-alias
           secret: project:environment.xyzrandomstring
           type: client
+          secure: true
           expiresAt: 2023-04-19T08:15:14Z
         - createdAt: 2023-04-19T08:15:14Z
           environment: development
@@ -2669,11 +2772,13 @@ components:
           projects:
           - developerexperience
           - enterprisegrowth
+          appName: checkout-service
           tokenName: some-user
           project: developerexperience
           alias: randomid-or-some-alias
           secret: project:environment.xyzrandomstring
           type: client
+          secure: true
           expiresAt: 2023-04-19T08:15:14Z
       properties:
         tokens:
@@ -2723,7 +2828,10 @@ components:
           - SEMVER_EQ
           - SEMVER_GT
           - SEMVER_LT
+          - SEMVER_GTE
+          - SEMVER_LTE
           - REGEX
+          - IN_CIDR
           example: IN
           type: string
         caseInsensitive:
@@ -2751,6 +2859,7 @@ components:
             Use this property instead of `values` for properties that only accept
             single values.
           example: my-app
+          minLength: 1
           type: string
       required:
       - contextName
@@ -2861,13 +2970,15 @@ components:
           items:
             $ref: '#/components/schemas/legalValueSchema'
           type: array
-        project:
-          description: The project this context field belongs to (if it is project-specific)
-          example: my-project
-          type: string
         name:
           description: The name of the context field.
           example: subscriptionTier
+          type: string
+        project:
+          description: The project that owns this context field. Omit it to create
+            a global context field that every project can use. The project cannot
+            be changed after the field is created.
+          example: my-project
           type: string
       required:
       - name
@@ -3008,10 +3119,9 @@ components:
       - expiresAt
       type: object
     createStrategyVariantSchema:
-      description: This is an experimental property. It may change or be removed as
-        we work on it. Please don't depend on it yet. A strategy variant allows you
-        to attach any data to strategies instead of only returning `true`/`false`.
-        Strategy variants take precedence over feature variants.
+      description: Strategy variants allow you to attach any data to strategies instead
+        of only returning `true`/`false`. Strategy variants take precedence over environment-level
+        variants.
       properties:
         name:
           description: The variant name. Must be unique for this feature flag
@@ -3827,6 +3937,86 @@ components:
       required:
       - user
       type: object
+    groupWriteResponseSchema:
+      additionalProperties: true
+      description: A user group returned after create or update. User membership is
+        intentionally omitted; fetch the group resource when membership details are
+        needed.
+      example:
+        createdAt: 2023-06-30T11:41:00.123Z
+        projects:
+        - default
+        - my-project
+        userCount: 1
+        rootRole: 1
+        createdBy: admin
+        mappingsSSO:
+        - SSOGroup1
+        - SSOGroup2
+        name: DX team
+        description: Current members of the DX squad
+        id: 1
+        scimId: 01HTMEXAMPLESCIMID7SWWGHN7
+      properties:
+        id:
+          description: The group id
+          example: 1
+          type: integer
+        name:
+          description: The name of the group
+          example: DX team
+          type: string
+        description:
+          description: A custom description of the group
+          example: Current members of the DX squad
+          nullable: true
+          type: string
+        mappingsSSO:
+          description: A list of SSO groups that should map to this Unleash group
+          example:
+          - SSOGroup1
+          - SSOGroup2
+          items:
+            type: string
+          type: array
+        rootRole:
+          description: "A role id that is used as the root role for all users in this\
+            \ group. This can be either the id of the Viewer, Editor or Admin role."
+          example: 1
+          nullable: true
+          type: number
+        createdBy:
+          description: A user who created this group
+          example: admin
+          nullable: true
+          type: string
+        createdAt:
+          description: When was this group created
+          example: 2023-06-30T11:41:00.123Z
+          format: date-time
+          nullable: true
+          type: string
+        projects:
+          description: A list of projects where this group is used
+          example:
+          - default
+          - my-project
+          items:
+            type: string
+          type: array
+        userCount:
+          description: The number of users that belong to this group
+          example: 1
+          minimum: 0
+          type: integer
+        scimId:
+          description: "The SCIM ID of the group, only present if managed by SCIM"
+          example: 01HTMEXAMPLESCIMID7SWWGHN7
+          nullable: true
+          type: string
+      required:
+      - name
+      type: object
     groupsSchema:
       additionalProperties: true
       description: "A list of [user groups](https://docs.getunleash.io/concepts/rbac#user-groups)"
@@ -3984,6 +4174,15 @@ components:
       required:
       - value
       type: object
+    onboardingStatusSchema:
+      description: The current onboarding status of a project.
+      example:
+        status: first-flag-created
+        feature: my-feature-flag
+      oneOf:
+      - $ref: '#/components/schemas/onboardingStatusSchema_oneOf'
+      - $ref: '#/components/schemas/onboardingStatusSchema_oneOf_1'
+      type: object
     parametersSchema:
       additionalProperties:
         type: string
@@ -3995,9 +4194,11 @@ components:
       example:
         createdAt: 2023-04-19T08:15:14Z
         seenAt: 2023-04-19T08:15:14Z
+        expiryWarning: expires-soon
         description: user:xyzrandomstring
         id: 1
         secret: user:xyzrandomstring
+        type: mcp
         userId: 1337
         expiresAt: 2023-04-19T08:15:14Z
       properties:
@@ -4030,6 +4231,28 @@ components:
           description: The ID of the user this PAT belongs to.
           example: 1337
           type: integer
+        expiryWarning:
+          description: "A warning about the expiration of this PAT, absent when there\
+            \ is nothing to warn about. `expires-soon` means the PAT is past the middle\
+            \ of its lifetime and expires within one of the configured `tokenExpiryNotificationDays`\
+            \ lead times; `expired` means it is no longer usable."
+          enum:
+          - expires-soon
+          - expired
+          example: expires-soon
+          type: string
+        type:
+          description: "The token's type: `personal` for a PAT a user created, `service-account`\
+            \ for a service account token, `mcp` for a token created by signing in\
+            \ to the remote MCP server. `null` when the type is not known."
+          enum:
+          - personal
+          - service-account
+          - mcp
+          - null
+          example: mcp
+          nullable: true
+          type: string
         description:
           description: The PAT's description.
           example: user:xyzrandomstring
@@ -4052,16 +4275,20 @@ components:
         pats:
         - createdAt: 2023-04-19T08:15:14Z
           seenAt: 2023-04-19T08:15:14Z
+          expiryWarning: expires-soon
           description: user:xyzrandomstring
           id: 1
           secret: user:xyzrandomstring
+          type: mcp
           userId: 1337
           expiresAt: 2023-04-19T08:15:14Z
         - createdAt: 2023-04-19T08:15:14Z
           seenAt: 2023-04-19T08:15:14Z
+          expiryWarning: expires-soon
           description: user:xyzrandomstring
           id: 1
           secret: user:xyzrandomstring
+          type: mcp
           userId: 1337
           expiresAt: 2023-04-19T08:15:14Z
       properties:
@@ -4223,10 +4450,9 @@ components:
       type: object
     strategyVariantSchema:
       additionalProperties: true
-      description: This is an experimental property. It may change or be removed as
-        we work on it. Please don't depend on it yet. A strategy variant allows you
-        to attach any data to strategies instead of only returning `true`/`false`.
-        Strategy variants take precedence over feature variants.
+      description: Strategy variants allow you to attach any data to strategies instead
+        of only returning `true`/`false`. Strategy variants take precedence over environment-level
+        variants.
       example:
         weightType: fix
         payload:
@@ -4310,10 +4536,6 @@ components:
           items:
             $ref: '#/components/schemas/legalValueSchema'
           type: array
-        project:
-          description: The project this context field belongs to (if it is project-specific)
-          example: my-project
-          type: string
       type: object
     updateUserSchema:
       description: All fields that can be directly changed for the user
@@ -5437,16 +5659,20 @@ components:
         tokens:
         - createdAt: 2023-04-19T08:15:14Z
           seenAt: 2023-04-19T08:15:14Z
+          expiryWarning: expires-soon
           description: user:xyzrandomstring
           id: 1
           secret: user:xyzrandomstring
+          type: mcp
           userId: 1337
           expiresAt: 2023-04-19T08:15:14Z
         - createdAt: 2023-04-19T08:15:14Z
           seenAt: 2023-04-19T08:15:14Z
+          expiryWarning: expires-soon
           description: user:xyzrandomstring
           id: 1
           secret: user:xyzrandomstring
+          type: mcp
           userId: 1337
           expiresAt: 2023-04-19T08:15:14Z
         id: 54321
@@ -5560,16 +5786,20 @@ components:
           tokens:
           - createdAt: 2023-04-19T08:15:14Z
             seenAt: 2023-04-19T08:15:14Z
+            expiryWarning: expires-soon
             description: user:xyzrandomstring
             id: 1
             secret: user:xyzrandomstring
+            type: mcp
             userId: 1337
             expiresAt: 2023-04-19T08:15:14Z
           - createdAt: 2023-04-19T08:15:14Z
             seenAt: 2023-04-19T08:15:14Z
+            expiryWarning: expires-soon
             description: user:xyzrandomstring
             id: 1
             secret: user:xyzrandomstring
+            type: mcp
             userId: 1337
             expiresAt: 2023-04-19T08:15:14Z
           id: 54321
@@ -5587,16 +5817,20 @@ components:
           tokens:
           - createdAt: 2023-04-19T08:15:14Z
             seenAt: 2023-04-19T08:15:14Z
+            expiryWarning: expires-soon
             description: user:xyzrandomstring
             id: 1
             secret: user:xyzrandomstring
+            type: mcp
             userId: 1337
             expiresAt: 2023-04-19T08:15:14Z
           - createdAt: 2023-04-19T08:15:14Z
             seenAt: 2023-04-19T08:15:14Z
+            expiryWarning: expires-soon
             description: user:xyzrandomstring
             id: 1
             secret: user:xyzrandomstring
+            type: mcp
             userId: 1337
             expiresAt: 2023-04-19T08:15:14Z
           id: 54321
@@ -5823,7 +6057,7 @@ components:
           type: number
         enableGroupSyncing:
           description: "Should we enable group syncing. Refer to the documentation\
-            \ [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)"
+            \ [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)"
           example: false
           type: boolean
         groupJsonPath:
@@ -5847,6 +6081,7 @@ components:
         addGroupsScope: false
         enablePkce: false
         enableSingleSignOut: true
+        extraScopes: custom_scope1 custom_scope2
         defaultRootRole: Viewer
         discoverUrl: https://myoidchost.azure.com/.well-known/openid-configuration
         idTokenSigningAlgorithm: RS256
@@ -5916,7 +6151,7 @@ components:
           type: string
         enableGroupSyncing:
           description: "Should we enable group syncing. Refer to the documentation\
-            \ [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)"
+            \ [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)"
           example: false
           type: boolean
         groupJsonPath:
@@ -5935,6 +6170,12 @@ components:
             authorization code interception attacks.
           example: false
           type: boolean
+        extraScopes:
+          description: "Space-separated list of additional scopes to request during\
+            \ login, beyond the default `openid email profile` and `groups` if group\
+            \ syncing is enabled."
+          example: custom_scope1 custom_scope2
+          type: string
       type: object
     getProjects_401_response:
       example:
@@ -6100,6 +6341,10 @@ components:
           description: The name of the token.
           example: token-64522
           type: string
+        appName:
+          example: checkout-service
+          minLength: 1
+          type: string
       required:
       - tokenName
       - type
@@ -6178,6 +6423,35 @@ components:
         - Reader
         example: Admin
         type: string
+    onboardingStatusSchema_oneOf:
+      additionalProperties: true
+      properties:
+        status:
+          enum:
+          - onboarding-started
+          - sdk-connected
+          - onboarded
+          example: onboarding-started
+          type: string
+      required:
+      - status
+      type: object
+    onboardingStatusSchema_oneOf_1:
+      additionalProperties: true
+      properties:
+        status:
+          enum:
+          - first-flag-created
+          example: first-flag-created
+          type: string
+        feature:
+          description: The name of the feature flag
+          example: my-feature-flag
+          type: string
+      required:
+      - feature
+      - status
+      type: object
     adminPermissionsSchema_permissions_environments_inner:
       additionalProperties: true
       example:
@@ -6454,7 +6728,7 @@ components:
           type: string
         enableGroupSyncing:
           description: "Should we enable group syncing. Refer to the documentation\
-            \ [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)"
+            \ [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)"
           example: false
           type: boolean
         groupJsonPath:
@@ -6473,6 +6747,12 @@ components:
             authorization code interception attacks.
           example: false
           type: boolean
+        extraScopes:
+          description: "Space-separated list of additional scopes to request during\
+            \ login, beyond the default `openid email profile` and `groups` if group\
+            \ syncing is enabled."
+          example: custom_scope1 custom_scope2
+          type: string
       required:
       - clientId
       - enabled
@@ -6545,7 +6825,7 @@ components:
           type: string
         enableGroupSyncing:
           description: "Should we enable group syncing. Refer to the documentation\
-            \ [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)"
+            \ [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)"
           example: false
           type: boolean
         groupJsonPath:
@@ -6564,6 +6844,12 @@ components:
             authorization code interception attacks.
           example: false
           type: boolean
+        extraScopes:
+          description: "Space-separated list of additional scopes to request during\
+            \ login, beyond the default `openid email profile` and `groups` if group\
+            \ syncing is enabled."
+          example: custom_scope1 custom_scope2
+          type: string
       type: object
     projectAccessConfigurationSchema_roles_inner:
       properties:
@@ -6719,7 +7005,7 @@ components:
           type: number
         enableGroupSyncing:
           description: "Should we enable group syncing. Refer to the documentation\
-            \ [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)"
+            \ [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)"
           example: false
           type: boolean
         groupJsonPath:
@@ -6837,7 +7123,7 @@ components:
           type: number
         enableGroupSyncing:
           description: "Should we enable group syncing. Refer to the documentation\
-            \ [Group syncing](https://docs.getunleash.io/guides/how-to-set-up-group-sso-sync)"
+            \ [Group syncing](https://docs.getunleash.io/single-sign-on/how-to-set-up-group-sso-sync)"
           example: false
           type: boolean
         groupJsonPath:
