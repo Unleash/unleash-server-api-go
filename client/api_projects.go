@@ -625,10 +625,11 @@ func (a *ProjectsAPIService) GetProjectAccessExecute(r ApiGetProjectAccessReques
 }
 
 type ApiGetProjectsRequest struct {
-	ctx        context.Context
-	ApiService *ProjectsAPIService
-	archived   *bool
-	view       *string
+	ctx         context.Context
+	ApiService  *ProjectsAPIService
+	archived    *bool
+	view        *string
+	projections *string
 }
 
 func (r ApiGetProjectsRequest) Archived(archived bool) ApiGetProjectsRequest {
@@ -636,9 +637,15 @@ func (r ApiGetProjectsRequest) Archived(archived bool) ApiGetProjectsRequest {
 	return r
 }
 
-// Experimental: which shape of project to return. &#x60;core&#x60; returns only the fields stored on the project itself (id, name, description, createdAt, archivedAt) and skips the derived fields such as feature counts, member counts, owners and health. Omit it to get the full projects listing. This parameter may change or be removed in a future release.
+// Experimental: &#x60;core&#x60; returns id, name, description, createdAt and archivedAt. All projections default to off for this view. Omit view for the full listing with all projections on. Use projections to override either set of defaults.
 func (r ApiGetProjectsRequest) View(view string) ApiGetProjectsRequest {
 	r.view = &view
+	return r
+}
+
+// The defaults below apply to the full listing. With view&#x3D;core all projections default to off.  Include a projection by name or prefix it with &#x60;-&#x60; to skip it. Separate overrides with commas. Base fields are always returned and unmentioned projections keep their defaults. Invalid or repeated selections use all endpoint defaults.  - &#x60;settings&#x60; (default on) Project mode (mode).  - &#x60;favorites&#x60; (default on) Whether the current user marked the project as a favorite (favorite).  - &#x60;health&#x60; (default on) Project health and technicalDebt.  - &#x60;features&#x60; (default on) Active flag count (featureCount).  - &#x60;members&#x60; (default on) Project member count (memberCount).  - &#x60;owners&#x60; (default on) Project owners.  - &#x60;onboarding&#x60; (default on) Project onboardingStatus.  - &#x60;cleanup&#x60; (default on) Completed flag count (cleanupCount).  - &#x60;usage&#x60; (default on) Latest reported flag usage (lastReportedFlagUsage).  - &#x60;activity&#x60; (default on) Latest flag change (lastUpdatedAt).
+func (r ApiGetProjectsRequest) Projections(projections string) ApiGetProjectsRequest {
+	r.projections = &projections
 	return r
 }
 
@@ -688,6 +695,9 @@ func (a *ProjectsAPIService) GetProjectsExecute(r ApiGetProjectsRequest) (*Proje
 	}
 	if r.view != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "view", r.view, "")
+	}
+	if r.projections != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "projections", r.projections, "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
