@@ -7421,7 +7421,6 @@
         "required": [
           "id",
           "createdAt",
-          "type",
           "description",
           "expiresAt"
         ]

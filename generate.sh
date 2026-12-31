@@ -27,6 +27,10 @@ jq '(.paths["/api/admin/groups", "/api/admin/projects"].get.parameters[]? |
     select(.in == "query" and .name == "projections").schema) = {"type":"string"}' \
     modified-openapi.json >tmp.json && mv tmp.json modified-openapi.json
 
+# Enterprise 6.9.1 omits the token type. Newer servers can also return null.
+jq '.components.schemas.patSchema.required -= ["type"]' \
+    modified-openapi.json >tmp.json && mv tmp.json modified-openapi.json
+
 # Parse out our filter ops file, iterate over it, and if there's a match, only retain the listed properties
 filters=$(jq -r 'keys[]' filter-ops.json)
 for filterName in $filters; do

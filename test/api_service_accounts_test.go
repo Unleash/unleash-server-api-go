@@ -9,6 +9,7 @@ package client
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"testing"
 	"time"
@@ -17,6 +18,26 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestPatSchemaOptionalType(t *testing.T) {
+	const fields = `"id":1,"description":"test","createdAt":"2026-01-01T00:00:00Z","expiresAt":"2027-01-01T00:00:00Z"`
+	for _, tc := range []struct {
+		name, extra string
+	}{
+		{"omitted", ""},
+		{"null", `,"type":null`},
+		{"service account", `,"type":"service-account"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := "{" + fields + tc.extra + "}"
+			var token client.PatSchema
+			require.NoError(t, json.Unmarshal([]byte(data), &token))
+			encoded, err := json.Marshal(token)
+			require.NoError(t, err)
+			assert.JSONEq(t, data, string(encoded))
+		})
+	}
+}
 
 func cleanupServiceAccount(apiClient *client.APIClient, serviceAccount *client.ServiceAccountSchema) {
 	id := fmt.Sprint(serviceAccount.Id)

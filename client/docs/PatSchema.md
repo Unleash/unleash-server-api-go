@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **SeenAt** | Pointer to **NullableTime** | When the PAT was last seen/used to authenticate with. &#x60;null&#x60; if it has not been used yet. | [optional] 
 **UserId** | Pointer to **int32** | The ID of the user this PAT belongs to. | [optional] 
 **ExpiryWarning** | Pointer to **string** | A warning about the expiration of this PAT, absent when there is nothing to warn about. &#x60;expires-soon&#x60; means the PAT is past the middle of its lifetime and expires within one of the configured &#x60;tokenExpiryNotificationDays&#x60; lead times; &#x60;expired&#x60; means it is no longer usable. | [optional] 
-**Type** | **NullableString** | The token&#39;s type: &#x60;personal&#x60; for a PAT a user created, &#x60;service-account&#x60; for a service account token, &#x60;mcp&#x60; for a token created by signing in to the remote MCP server. &#x60;null&#x60; when the type is not known. | 
+**Type** | Pointer to **NullableString** | The token&#39;s type: &#x60;personal&#x60; for a PAT a user created, &#x60;service-account&#x60; for a service account token, &#x60;mcp&#x60; for a token created by signing in to the remote MCP server. &#x60;null&#x60; when the type is not known. | [optional]
 **Description** | **string** | The PAT&#39;s description. | 
 **ExpiresAt** | **time.Time** | The PAT&#39;s expiration date. | 
 
@@ -18,7 +18,7 @@ Name | Type | Description | Notes
 
 ### NewPatSchema
 
-`func NewPatSchema(id int32, createdAt time.Time, type_ NullableString, description string, expiresAt time.Time, ) *PatSchema`
+`func NewPatSchema(id int32, createdAt time.Time, description string, expiresAt time.Time, ) *PatSchema`
 
 NewPatSchema instantiates a new PatSchema object
 This constructor will assign default values to properties that have it defined,
@@ -202,6 +202,11 @@ and a boolean to check if the value has been set.
 
 SetType sets Type field to given value.
 
+### HasType
+
+`func (o *PatSchema) HasType() bool`
+
+HasType returns a boolean if a field has been set.
 
 ### SetTypeNil
 

@@ -34,7 +34,7 @@ type PatSchema struct {
 	// A warning about the expiration of this PAT, absent when there is nothing to warn about. `expires-soon` means the PAT is past the middle of its lifetime and expires within one of the configured `tokenExpiryNotificationDays` lead times; `expired` means it is no longer usable.
 	ExpiryWarning *string `json:"expiryWarning,omitempty"`
 	// The token's type: `personal` for a PAT a user created, `service-account` for a service account token, `mcp` for a token created by signing in to the remote MCP server. `null` when the type is not known.
-	Type NullableString `json:"type"`
+	Type NullableString `json:"type,omitempty"`
 	// The PAT's description.
 	Description string `json:"description"`
 	// The PAT's expiration date.
@@ -48,11 +48,10 @@ type _PatSchema PatSchema
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPatSchema(id int32, createdAt time.Time, type_ NullableString, description string, expiresAt time.Time) *PatSchema {
+func NewPatSchema(id int32, createdAt time.Time, description string, expiresAt time.Time) *PatSchema {
 	this := PatSchema{}
 	this.Id = id
 	this.CreatedAt = createdAt
-	this.Type = type_
 	this.Description = description
 	this.ExpiresAt = expiresAt
 	return &this
@@ -253,18 +252,16 @@ func (o *PatSchema) SetExpiryWarning(v string) {
 	o.ExpiryWarning = &v
 }
 
-// GetType returns the Type field value
-// If the value is explicit nil, the zero value for string will be returned
+// GetType returns the Type field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PatSchema) GetType() string {
-	if o == nil || o.Type.Get() == nil {
+	if o == nil || IsNil(o.Type.Get()) {
 		var ret string
 		return ret
 	}
-
 	return *o.Type.Get()
 }
 
-// GetTypeOk returns a tuple with the Type field value
+// GetTypeOk returns a tuple with the Type field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PatSchema) GetTypeOk() (*string, bool) {
@@ -274,9 +271,28 @@ func (o *PatSchema) GetTypeOk() (*string, bool) {
 	return o.Type.Get(), o.Type.IsSet()
 }
 
-// SetType sets field value
+// HasType returns a boolean if a field has been set.
+func (o *PatSchema) HasType() bool {
+	if o != nil && o.Type.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetType gets a reference to the given NullableString and assigns it to the Type field.
 func (o *PatSchema) SetType(v string) {
 	o.Type.Set(&v)
+}
+
+// SetTypeNil sets the value for Type to be an explicit nil
+func (o *PatSchema) SetTypeNil() {
+	o.Type.Set(nil)
+}
+
+// UnsetType ensures that no value is present for Type, not even an explicit nil
+func (o *PatSchema) UnsetType() {
+	o.Type.Unset()
 }
 
 // GetDescription returns the Description field value
@@ -351,7 +367,9 @@ func (o PatSchema) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ExpiryWarning) {
 		toSerialize["expiryWarning"] = o.ExpiryWarning
 	}
-	toSerialize["type"] = o.Type.Get()
+	if o.Type.IsSet() {
+		toSerialize["type"] = o.Type.Get()
+	}
 	toSerialize["description"] = o.Description
 	toSerialize["expiresAt"] = o.ExpiresAt
 
@@ -369,7 +387,6 @@ func (o *PatSchema) UnmarshalJSON(data []byte) (err error) {
 	requiredProperties := []string{
 		"id",
 		"createdAt",
-		"type",
 		"description",
 		"expiresAt",
 	}
